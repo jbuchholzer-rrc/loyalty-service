@@ -135,4 +135,15 @@ app.patch(
     }
 );
 
+// get all customers endpoint
+// this returns every customer in the system for customer service team
+app.get("/api/customers", (req: Request, res: Response): void => {
+    // just return the customers array with a count
+    const response = {
+        customers: customers,
+        totalCount: customers.length
+    };
+    res.json(response);
+});
+
 export default app;
