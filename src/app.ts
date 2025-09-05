@@ -79,18 +79,28 @@ app.post("/api/customers/:id/purchase", (req: Request, res: Response): void => {
     const purchaseAmount: number = req.body.amount;
     const storeLocation: string = req.body.storeLocation;
 
-    customer.points += Math.floor(purchaseAmount / 10);
-    customer.lastPurchaseDate = new Date().toISOString();
+     // calculate base points
+  let basePoints = Math.floor(purchaseAmount / 10);
+  
+  // check if they're shopping at preferred store
+  // if yes give them 1.25x bonus
+  if (customer.preferredStore && storeLocation === customer.preferredStore) {
+    basePoints = Math.floor(basePoints * 1.25);
+  }
 
-    if (customer.points >= 750) {
-        customer.status = "GOLD";
-        customer.lastStatusChange = new Date().toISOString();
-    } else if (customer.points >= 500) {
-        customer.status = "SILVER";
-        customer.lastStatusChange = new Date().toISOString();
-    }
+  customer.points += basePoints;
+  customer.lastPurchaseDate = new Date().toISOString();
 
-    res.json(customer);
+  // update status based on points
+  if (customer.points >= 750) {
+    customer.status = "GOLD";
+    customer.lastStatusChange = new Date().toISOString();
+  } else if (customer.points >= 500) {
+    customer.status = "SILVER";
+    customer.lastStatusChange = new Date().toISOString();
+  }
+
+  res.json(customer);
 });
 
 /**
